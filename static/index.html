@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRIX · Collect, Chat, Extract</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/brix/tokens.css">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/library.css">
+<link rel="stylesheet" href="/static/extract.css">
+<link rel="stylesheet" href="/static/compare.css">
+<link rel="stylesheet" href="/static/schedule.css">
+<script>/* the theme before the first paint: no flash. Light by default, dark on request. */
+try { if (localStorage.getItem("bx-theme") === "dark") document.documentElement.dataset.theme = "dark"; }
+catch (e) { /* light */ }</script>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="mark" role="img" aria-label="Brix">BRI<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="20.5" y="13" width="11" height="6" rx="1.5" fill="currentColor" transform="rotate(45 16 16)"/><rect x="20.5" y="13" width="11" height="6" rx="1.5" fill="currentColor" transform="rotate(135 16 16)"/><rect x="20.5" y="13" width="11" height="6" rx="1.5" fill="currentColor" transform="rotate(225 16 16)"/><rect x="20.5" y="13" width="11" height="6" rx="1.5" fill="currentColor" transform="rotate(315 16 16)"/><rect x="13" y="13" width="6" height="6" rx="1" style="fill: var(--bx-accent)" transform="rotate(45 16 16)"/></svg></div>
+    <nav class="tabs" aria-label="Bricks">
+      <button class="tab" data-page="mission" aria-current="page" title="Brix Collect: mission control">Collect</button>
+      <button class="tab" data-page="library" title="Brix Chat: document library">Chat<span class="tab-live" id="tab-live" hidden></span></button>
+      <button class="tab" data-page="extract" title="Brix Extract: structured extraction">Extract</button>
+      <button class="tab" data-page="why" title="Why AI changes everything">Why AI</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="conn" id="conn" title="Connection to the local server">Local server</div>
+    <div class="speed" id="speed" title="Demo speed">Speed ×1</div>
+    <div class="mode" role="group" aria-label="Source of the runs">
+      <button aria-pressed="true" id="m-live" title="Run Brix Collect for real">Live</button>
+      <button aria-pressed="false" id="m-film" title="Play the last recorded run, no network needed">Recorded run</button>
+    </div>
+    <span class="bar-sep"></span>
+    <button class="iconbtn theme" id="theme" role="switch" aria-checked="false" aria-label="Dark mode" title="Light or dark (T)">
+      <svg class="ico16 moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg>
+      <svg class="ico16 sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg>
+    </button>
+    <button class="keys" id="keys"><svg class="ico16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.3a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1M8 11.3v.2"/></svg>Shortcuts</button>
+  </header>
+
+  <!-- ============ Page 1: mission control ============ -->
+  <main class="page" id="page-mission">
+    <section class="stage" aria-label="What Brix Collect is doing now">
+      <svg id="flow" viewBox="0 0 1800 330" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Steps of a Brix Collect run">
+        <g id="edges"></g>
+        <g id="fils"></g>
+        <g id="stations"></g>
+      </svg>
+      <div class="lower">
+        <div class="narr" aria-live="polite">
+          <div class="who" id="who"></div>
+          <p class="say" id="say"></p>
+          <p class="sub" id="sub"></p>
+        </div>
+        <div class="meters">
+          <div class="meter ai" id="m-calls-box"><div class="n" id="m-calls">0</div><div class="l"><svg class="ico16" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M6.5 1.5v2M9.5 1.5v2M6.5 12.5v2M9.5 12.5v2M1.5 6.5h2M1.5 9.5h2M12.5 6.5h2M12.5 9.5h2"/></svg><span class="ainame">AI</span> calls</div></div>
+          <div class="meter ai"><div class="n" id="m-tokens">0</div><div class="l"><svg class="ico16" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M6.5 1.5v2M9.5 1.5v2M6.5 12.5v2M9.5 12.5v2M1.5 6.5h2M1.5 9.5h2M12.5 6.5h2M12.5 9.5h2"/></svg>Tokens used</div></div>
+          <div class="meter"><div class="n" id="m-cost">€0.00</div><div class="l" id="m-cost-l">AI cost</div></div>
+          <div class="meter docs"><div class="n" id="m-docs">0</div><div class="l">Documents filed</div></div>
+          <div class="meter time" id="m-time-box"><div class="n" id="m-time">0 min</div><div class="l" id="m-time-l">Analyst time saved</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="desk" id="desk" aria-label="Sites to collect">
+      <div class="toolbar">
+        <button class="file" id="file-chip" title="Load another parameters file">
+          <svg class="xlsx-ico" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="2" width="20" height="22" rx="3"/><path d="M8.5 8l9 10M17.5 8l-9 10" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <b id="file-name">No file loaded</b><span id="file-info"></span>
+        </button>
+        <input type="file" id="file-input" accept=".xlsx,.xlsm,.csv" hidden>
+        <button class="btn upload" id="upload" title="Choose a parameters file: Excel or CSV (U)">
+          <svg class="ico16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10.5v-8M4.5 6 8 2.5 11.5 6M2.5 10v2.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V10"/></svg>Upload file
+        </button>
+        <div class="spacer"></div>
+        <a class="btn" id="export" href="/api/export" download><svg class="ico16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7l3.5 3.5L11.5 7M3 13.5h10"/></svg>Export enriched Excel</a>
+        <button class="btn primary" id="runall"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z" fill="currentColor"/></svg>Run all</button>
+      </div>
+      <div class="tablewrap" id="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Issuer</th><th>Access</th><th>Years</th><th>Requested documents</th><th>Force learning</th>
+              <th class="res">Status</th><th class="res num">Found</th><th class="res num">Filed</th>
+              <th class="res num">AI calls</th><th class="res num">Cost</th><th class="res num">Duration</th><th class="res">Health</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="dropzone" id="dropzone">
+          <div>
+            <h2>Drop the parameters file here</h2>
+            <p>Excel or CSV, one row per site: name, url, access (private or public), years, requested documents, force learning.</p>
+            <button class="btn primary" id="pick">Choose a file</button>
+          </div>
+        </div>
+        <div class="confirm" id="confirm" role="alertdialog" aria-labelledby="confirm-text" hidden>
+          <svg class="xlsx-ico" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="2" width="20" height="22" rx="3"/><path d="M8.5 8l9 10M17.5 8l-9 10" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <div id="confirm-text"></div>
+          <button class="btn" id="confirm-no">Keep the current file</button>
+          <button class="btn primary" id="confirm-yes">Replace</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ Pages 2 and 3: document library, structured extraction (same page, two modes) ============ -->
+  <main class="page" id="page-library" hidden>
+    <div class="lib">
+      <header class="lib-head">
+        <div class="lib-title">
+          <div class="crumb" id="lib-crumb">Brix Chat</div>
+          <h1 id="lib-h1">Document library</h1>
+          <p class="lib-lede" id="lib-lede">Every file Brix Collect filed, by issuer and year.</p>
+        </div>
+        <div class="lib-live" id="lib-live" hidden><i></i><span id="lib-live-text"></span></div>
+        <label class="lib-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="lib-q" type="search" placeholder="Search issuer, title, type, period…" autocomplete="off" spellcheck="false">
+          <kbd>/</kbd>
+        </label>
+      </header>
+      <div class="lib-body">
+        <nav class="lib-panel lib-tree" id="lib-tree" aria-label="Folders"></nav>
+        <section class="lib-panel lib-list" aria-label="Documents">
+          <div class="list-head" id="list-head"></div>
+          <div class="list-scroll" id="lib-list"></div>
+        </section>
+        <section class="lib-panel lib-work" id="lib-work" aria-label="Selected document"></section>
+        <div class="viewer" id="viewer" aria-hidden="true">
+          <div class="viewer-bar">
+            <div class="viewer-title"><b id="viewer-title"></b><span id="viewer-sub"></span></div>
+            <div class="viewer-tabs" id="viewer-tabs"></div>
+            <button class="viewer-x" id="viewer-x" title="Close (Esc)" aria-label="Close the document">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="viewer-body" id="viewer-body"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ Page 4: why AI changes everything ============ -->
+  <main class="page" id="page-why" hidden></main>
+
+<div id="flyers"></div>
+<div id="checks"><h3>The new recipe must pass 5 checks</h3><ul id="checks-list"></ul></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="help"><div class="box"><h2>Presenter mode</h2><dl>
+  <dt>Space</dt><dd>Pause or resume the animation</dd>
+  <dt>+ and −</dt><dd>Speed up or slow down</dd>
+  <dt>F</dt><dd>Switch between live and recorded runs</dd>
+  <dt>T</dt><dd>Light or dark theme</dd>
+  <dt>U</dt><dd>Mission control: upload a parameters file</dd>
+  <dt>S</dt><dd>Mission control: automation (schedule, Auto Watch)</dd>
+  <dt>1, 2, 3, 4</dt><dd>Mission control, document library, structured extraction, why AI</dd>
+  <dt>/ and ↑ ↓</dt><dd>Library and extraction: search, previous or next document</dd>
+  <dt>C</dt><dd>Extraction: what changed since the previous period (again: back to the table)</dd>
+  <dt>?</dt><dd>Show this help</dd>
+</dl></div></div>
+</div>
+
+<script src="/static/flow.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/why.js"></script>
+<script src="/static/library.js"></script>
+<script src="/static/extract.js"></script>
+<script src="/static/compare.js"></script>
+<script src="/static/schedule.js"></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+/* BRIX design tokens - Graphite, revision 3 (validated 2026-12-05).
+ * Light mode is the default. Dark mode: <html data-theme="dark">.
+ * Source of truth for values: this file and tokens.json (keep both in sync).
+ * Never hard-code a colour in a component: use a token. */
+
+:root {
+  /* ---- type ---- */
+  --bx-font-sans: "Geist", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bx-font-mono: "Geist Mono", Consolas, "Cascadia Mono", ui-monospace, monospace;
+
+  --bx-text-display: 600 40px/44px var(--bx-font-sans);   /* demo hero only, letter-spacing -0.035em */
+  --bx-text-page: 600 22px/28px var(--bx-font-sans);      /* page title, letter-spacing -0.02em */
+  --bx-text-section: 600 15px/22px var(--bx-font-sans);   /* card and section titles */
+  --bx-text-body: 400 14px/22px var(--bx-font-sans);
+  --bx-text-table: 400 13.5px/20px var(--bx-font-sans);
+  --bx-text-small: 400 12.5px/18px var(--bx-font-sans);   /* help text, metadata */
+  --bx-text-label: 500 12.5px/18px var(--bx-font-sans);   /* field labels, KPI labels */
+  --bx-text-caption: 500 12px/16px var(--bx-font-sans);   /* table headers, badges, legends */
+  --bx-text-kpi: 600 26px/30px var(--bx-font-sans);       /* tabular-nums, letter-spacing -0.02em */
+  --bx-text-code: 400 12.5px/18px var(--bx-font-mono);    /* ids, recipes, timestamps */
+
+  /* ---- spacing (4 px base) ---- */
+  --bx-space-1: 4px;
+  --bx-space-2: 8px;
+  --bx-space-3: 12px;
+  --bx-space-4: 16px;
+  --bx-space-5: 20px;
+  --bx-space-6: 24px;
+  --bx-space-8: 32px;
+  --bx-space-12: 48px;
+  --bx-space-16: 64px;
+
+  /* ---- radius ---- */
+  --bx-radius-xs: 4px;    /* kbd, small marks */
+  --bx-radius-sm: 6px;    /* buttons, inputs, badges, monograms */
+  --bx-radius-md: 8px;    /* figure tiles, bubbles, menus */
+  --bx-radius-lg: 10px;   /* cards, panels, app frame */
+  --bx-radius-full: 999px;
+
+  /* ---- sizes ---- */
+  --bx-control-h: 34px;
+  --bx-control-h-sm: 28px;
+  --bx-badge-h: 22px;
+  --bx-topbar-h: 52px;
+  --bx-dot: 7px;
+  --bx-monogram: 24px;
+  --bx-monogram-sm: 22px;
+  --bx-content-max: 1440px;
+
+  /* ---- motion (feedback and loading only) ---- */
+  --bx-ease: cubic-bezier(.2, 0, 0, 1);
+  --bx-duration: 120ms;
+
+  /* ---- colour: light (default) ---- */
+  color-scheme: light;
+  --bx-bg: #F2F4F7;                 /* page background */
+  --bx-surface: #FFFFFF;            /* cards, top bar, inputs, badges */
+  --bx-surface-subtle: #F8FAFC;     /* table header, hovered row, figure tiles, user bubble */
+  --bx-surface-muted: #F1F5F9;      /* monogram, avatar, pressed */
+  --bx-border: #DCE1E8;             /* card border */
+  --bx-divider: #E2E8F0;            /* inner dividers, table header bottom, badge border */
+  --bx-row-divider: #EEF1F5;        /* table row separator */
+  --bx-border-control: #D0D7E2;     /* inputs, secondary buttons, kbd */
+
+  --bx-text: #0F172A;
+  --bx-text-2: #334155;             /* badge text, secondary emphasis */
+  --bx-text-muted: #5B6472;         /* metadata, help, table headers (5.4:1 on bg) */
+  --bx-text-faint: #94A0B0;         /* decoration only, never text that must be read */
+  --bx-monogram-text: #475569;
+
+  --bx-accent: #1D4ED8;             /* links, active tab, focus ring, chart highlight */
+  --bx-accent-subtle: #EEF3FF;      /* focus halo, selected item */
+  --bx-primary: #1D4ED8;            /* primary button (white text 6.7:1) */
+  --bx-primary-hover: #1E40AF;
+  --bx-primary-border: #1E40AF;
+  --bx-on-primary: #FFFFFF;
+
+  --bx-dot-success: #16A34A;        /* 6-7 px state dots only */
+  --bx-dot-info: #2563EB;
+  --bx-dot-warning: #D97706;
+  --bx-dot-danger: #DC2626;
+  --bx-positive: #15803D;           /* positive delta text */
+  --bx-negative: #B91C1C;           /* negative delta text, danger button text */
+  --bx-critical-bg: #FEF2F2;        /* the only tinted status background: failure */
+  --bx-critical-border: #FECACA;
+  --bx-critical-text: #991B1B;
+
+  --bx-chart-grid: #EDF0F4;
+  --bx-chart-axis: #D0D7E2;
+  --bx-chart-bar: #CBD5E1;          /* neutral series / closed periods */
+  --bx-chart-1: #1D4ED8;            /* highlighted or main series */
+  --bx-chart-2: #94A3B8;            /* comparison series */
+  --bx-chart-3: #1E293B;            /* third series, max three: beyond, use a table */
+
+  --bx-shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);           /* cards, secondary buttons, inputs */
+  --bx-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, .18), 0 1px 2px rgba(15, 23, 42, .12);
+  --bx-shadow-popover: 0 4px 16px rgba(15, 23, 42, .08), 0 1px 2px rgba(15, 23, 42, .05);
+  --bx-focus-ring: 0 0 0 2px var(--bx-surface), 0 0 0 4px var(--bx-accent);
+  --bx-swatch-outline: rgba(15, 23, 42, .14);
+  --bx-overlay: rgba(15, 23, 42, .32);
+}
+
+/* ---- colour: dark (secondary variant, not a symmetric inversion) ---- */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bx-bg: #111318;
+  --bx-surface: #171A21;
+  --bx-surface-subtle: #1B1F27;
+  --bx-surface-muted: #232833;
+  --bx-border: #262B36;
+  --bx-divider: #2A303C;
+  --bx-row-divider: #20242D;
+  --bx-border-control: #363D4B;
+
+  --bx-text: #E6E8EC;
+  --bx-text-2: #C7CCD5;
+  --bx-text-muted: #9AA2AF;         /* 6.8:1 on surface */
+  --bx-text-faint: #5F6776;
+  --bx-monogram-text: #A9B1BE;
+
+  --bx-accent: #8EA8F0;             /* 8:1 on bg */
+  --bx-accent-subtle: #1C2540;
+  --bx-primary: #3A63C7;            /* white text 5.5:1 */
+  --bx-primary-hover: #4470D6;
+  --bx-primary-border: #3358B5;
+  --bx-on-primary: #FFFFFF;
+
+  --bx-dot-success: #3DBE7A;
+  --bx-dot-info: #6E8EF0;
+  --bx-dot-warning: #E0A33A;
+  --bx-dot-danger: #EF5350;
+  --bx-positive: #4ADE80;
+  --bx-negative: #F28B82;
+  --bx-critical-bg: #2A1618;
+  --bx-critical-border: #5C2427;
+  --bx-critical-text: #F4A3A0;
+
+  --bx-chart-grid: #222733;
+  --bx-chart-axis: #363D4B;
+  --bx-chart-bar: #3A4150;
+  --bx-chart-1: #8EA8F0;
+  --bx-chart-2: #5F6B7D;
+  --bx-chart-3: #E6E8EC;
+
+  --bx-shadow-sm: none;
+  --bx-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, .12);
+  --bx-shadow-popover: 0 8px 24px rgba(0, 0, 0, .45);
+  --bx-swatch-outline: rgba(255, 255, 255, .14);
+  --bx-overlay: rgba(0, 0, 0, .55);
+}
