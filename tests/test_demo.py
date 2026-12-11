@@ -211,3 +211,11 @@ def test_failed_runs_are_not_recorded(tmp_path: Path) -> None:
     rec = Recorder({"id": "s"})
     rec.add({"type": "run_end", "row": "s", "result": {"status_label": "Blocked"}})
     assert rec.save(tmp_path) is None and not list(tmp_path.iterdir())
+
+
+def test_notices_carry_their_kind() -> None:
+    t, out = _tracker()
+    t.on_event(Event("blocked", "s", "HTTP 403 at https://s.example/list", {}))
+    t.on_event(Event("llm_error", "s", "endpoint unreachable", {}))
+    notices = [(e["kind"], e["text"]) for e in out if e["type"] == "notice"]
+    assert notices == [("blocked", "HTTP 403"), ("llm_error", "endpoint unreachable")]

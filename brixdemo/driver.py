@@ -64,8 +64,9 @@ class Tracker:
         self.rejected = ""
         """Why a learned recipe failed validation (failed checks), when it did."""
 
-    def emit(self, kind: str, **data: Any) -> None:
-        self._emit({"type": kind, "row": self.row.id, **data})
+    def emit(self, type_: str, /, **data: Any) -> None:
+        """Send one event of ``type_``; ``data`` may carry its own ``kind`` (notices do)."""
+        self._emit({"type": type_, "row": self.row.id, **data})
 
     def step(self, name: str, **data: Any) -> None:
         if name in self.steps:
