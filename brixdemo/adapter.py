@@ -43,8 +43,11 @@ class AdapterError(RuntimeError):
     pass
 
 
-def load_adapter(spec: str) -> PortalAdapter | None:
-    """``"package.module:factory"`` -> the adapter it creates; ``""`` -> None."""
+def load_adapter(spec: str, *, service: bool = False) -> PortalAdapter | None:
+    """``"package.module:factory"`` -> the adapter it creates; ``""`` -> None.
+
+    In service mode (``collect_url`` set) the Brix Collect service signs in to portals, so
+    the adapter only needs ``llm_transport`` (the AI of the library)."""
     if not spec.strip():
         return None
     module_name, _, attr = spec.partition(":")
@@ -55,7 +58,8 @@ def load_adapter(spec: str) -> PortalAdapter | None:
     if factory is None:
         raise AdapterError(f"adapter {spec!r}: {attr} not found in {module_name}")
     adapter = factory()
-    missing = [m for m in ("open_session", "close_session", "llm_transport") if not hasattr(adapter, m)]
+    needed = ("llm_transport",) if service else ("open_session", "close_session", "llm_transport")
+    missing = [m for m in needed if not hasattr(adapter, m)]
     if missing:
         raise AdapterError(f"adapter {spec!r} lacks: {', '.join(missing)}")
     return adapter  # type: ignore[no-any-return]

@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     loaded = load_env_file(cfg.env_file)
     if loaded:
         logging.info("environment loaded from %s: %s", cfg.env_file, ", ".join(loaded))
-    adapter = load_adapter(cfg.adapter)  # may ask for the vault password in this terminal
+    adapter = load_adapter(cfg.adapter, service=bool(cfg.collect_url))  # may ask for the vault password in this terminal
     app = App(cfg, adapter)
     server = serve(app)
     url = f"http://{cfg.host}:{cfg.port}/"

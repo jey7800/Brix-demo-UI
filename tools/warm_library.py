@@ -48,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     cfg = DemoConfig.load(args.config if args.config.is_file() else None)
     cfg.library.warm = False
     load_env_file(cfg.env_file)
-    adapter = load_adapter(cfg.adapter) if not args.texts_only else None
+    adapter = load_adapter(cfg.adapter, service=bool(cfg.collect_url)) if not args.texts_only else None
     app = App(cfg, adapter)
     docs = [d for d in app.library_docs() if d.readable and (not args.issuer or d.issuer in args.issuer)]
     print(f"{len(docs)} documents the AI can read")

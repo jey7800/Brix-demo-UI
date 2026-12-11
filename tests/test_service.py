@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from fake_collect import FakeCollect  # noqa: E402
 
+from brixdemo.adapter import AdapterError, load_adapter  # noqa: E402
 from brixdemo.collect_client import CollectClient, CollectError, _sse  # noqa: E402
 from brixdemo.config import DemoConfig  # noqa: E402
 from brixdemo.service import ServiceLibrary, ServiceRunner, full_period  # noqa: E402
@@ -159,3 +160,19 @@ def test_full_period() -> None:
     assert full_period(None, 2025) == "2025"
     assert full_period("2024-FY", 2024) == "2024-FY"
     assert full_period(None, None) is None
+
+
+class _AiOnly:
+    def llm_transport(self) -> None:
+        return None
+
+
+def make_ai_only() -> _AiOnly:
+    return _AiOnly()
+
+
+def test_service_mode_accepts_an_adapter_that_only_gives_the_ai() -> None:
+    spec = f"{__name__}:make_ai_only"
+    assert isinstance(load_adapter(spec, service=True), _AiOnly)
+    with pytest.raises(AdapterError, match="open_session, close_session"):
+        load_adapter(spec)

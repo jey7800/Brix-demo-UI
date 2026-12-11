@@ -28,7 +28,7 @@ def main() -> int:
     cfg = DemoConfig.load(HERE / "demo.toml" if (HERE / "demo.toml").is_file() else None)
     cfg.library.warm = False
     load_env_file(cfg.env_file)
-    adapter = load_adapter(cfg.adapter)
+    adapter = load_adapter(cfg.adapter, service=bool(cfg.collect_url))
     app = App(cfg, adapter)
     ok = True
     try:
