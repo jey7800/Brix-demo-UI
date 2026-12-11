@@ -108,7 +108,13 @@ class Tracker:
     def on_request(self, request: httpx.Request) -> None:
         if request.url.path.endswith("/robots.txt") or "download" in self.steps:
             return
-        self.pages += 1
+        self.on_pages(self.pages + 1)
+
+    def on_pages(self, n: int) -> None:
+        """``n`` listing pages read so far (seen here, or counted by the Brix Collect service)."""
+        if n <= self.pages or "download" in self.steps:
+            return
+        self.pages = n
         if self.branch == "replay" and not self.repairing and "health" not in self.steps:
             self.step("read", pages=self.pages)
         self.emit("pages", n=self.pages)
@@ -118,7 +124,7 @@ class Tracker:
             return "a1"
         return "a2" if self.repairing else "a3"
 
-    def on_ai_start(self, _request: httpx.Request) -> None:
+    def on_ai_start(self, _request: httpx.Request | None = None) -> None:
         link = self.link()
         if link == "a3":
             self.through("classify")
@@ -170,26 +176,24 @@ class Tracker:
         elif event.kind == "recipe_learned":
             self.found = int(data.get("documents", 0)) or None
         elif event.kind == "document_downloaded":
-            total = int(data.get("total", 0))
-            if "download" not in self.steps:
-                if self.found is None:
-                    self.found = total
-                self.through("download")
             status = str(data.get("status", ""))
-            self.downloads[status] = self.downloads.get(status, 0) + 1
             reason = re.search(r"\((.*)\)\s*$", event.message) if status not in FILED else None
-            self.emit(
-                "doc",
-                index=int(data.get("index", 0)),
-                total=total,
-                status=status,
-                label=self.doc_label(event.message, status),
-                reason=reason.group(1)[:200] if reason else "",
-            )
+            self.on_document(int(data.get("index", 0)), int(data.get("total", 0)), status,
+                             self.doc_label(event.message, status), reason.group(1) if reason else "")
         elif event.kind == "blocked":
             self.emit("notice", kind=event.kind, text=re.sub(r" at https?://\S+", "", event.message)[:200])
         elif event.kind in ("unauthorized", "budget_exceeded", "llm_error"):
             self.emit("notice", kind=event.kind, text=event.message[:200])
+
+    def on_document(self, index: int, total: int, status: str, label: str, reason: str = "") -> None:
+        """One document handled by the downloader: a card in the diagram."""
+        if "download" not in self.steps:
+            if self.found is None:
+                self.found = total
+            self.through("download")
+        self.downloads[status] = self.downloads.get(status, 0) + 1
+        self.emit("doc", index=index, total=total, status=status, label=label,
+                  reason=reason[:200] if status not in FILED else "")
 
     def doc_label(self, message: str, status: str) -> str:
         """A short card label from the file path Retrievr reports (type and period)."""

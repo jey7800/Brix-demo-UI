@@ -24,6 +24,7 @@ from urllib.parse import parse_qs, quote, urlsplit
 
 from brixdemo.adapter import PortalAdapter
 from brixdemo.ai import AIError, DocAI, Endpoint, endpoint_from_settings
+from brixdemo.collect_client import CollectClient, CollectError
 from brixdemo.compare import Comparer
 from brixdemo.config import DemoConfig
 from brixdemo.driver import SiteRunner
@@ -31,6 +32,7 @@ from brixdemo.extract import Extractor
 from brixdemo.films import FilmLibrary, Recorder, play
 from brixdemo.library import LibDoc, Source, TextStore, TextUnavailableError, scan, sheet_preview, warm
 from brixdemo.observe import NetworkTransport
+from brixdemo.service import ServiceLibrary, ServiceRunner
 from brixdemo.sheet import Sheet, SheetError, export, read_sheet
 
 log = logging.getLogger("brixdemo")
@@ -69,10 +71,16 @@ class EventBus:
 
 
 class App:
-    def __init__(self, cfg: DemoConfig, adapter: PortalAdapter | None) -> None:
+    def __init__(self, cfg: DemoConfig, adapter: PortalAdapter | None,
+                 collect: CollectClient | None = None) -> None:
         self.cfg = cfg
         self.bus = EventBus()
         self.adapter = adapter
+        if collect is None and cfg.collect_url:
+            collect = CollectClient(cfg.collect_url)
+        self.collect = collect
+        """The Brix Collect service, in service mode (``collect_url``); None: Retrievr in-process."""
+        self.service_library = ServiceLibrary(collect, cfg.data_dir / "collect") if collect else None
         self.films = FilmLibrary(cfg.films_dir)
         self.sheet: Sheet | None = None
         self.results: dict[str, dict[str, Any]] = {}
@@ -147,10 +155,23 @@ class App:
             "running": self.running,
             "ai_name": self.cfg.ai_name,
             "prices": {"input": self.cfg.prices.input_per_million, "output": self.cfg.prices.output_per_million},
-            "adapter": self.adapter is not None,
+            "adapter": self.adapter is not None or self.collect is not None,
+            "collect": self._collect_state(),
             "speed": self.speed,
             "minutes": self.cfg.time_saved.to_json(),
         }
+
+    def _collect_state(self) -> dict[str, Any] | None:
+        """Where runs go: the Brix Collect service (its contract version), or None."""
+        if self.collect is None:
+            return None
+        try:
+            info = self.collect.info()
+        except CollectError as exc:
+            return {"url": self.collect.base_url, "ok": False, "error": str(exc)[:200]}
+        versions = info.get("versions") if isinstance(info.get("versions"), dict) else {}
+        contract = info.get("contract_version") or info.get("contract") or versions.get("contract")
+        return {"url": self.collect.base_url, "ok": True, "contract": contract}
 
     # -- jobs --------------------------------------------------------------------------
 
@@ -196,7 +217,7 @@ class App:
             recorder.add(event)
             self.bus.publish(event)
 
-        result = SiteRunner(self.cfg, emit, self.adapter).run(row, relearn=relearn)
+        result = self._live_runner(emit).run(row, relearn=relearn)
         if recorder.save(self.cfg.films_dir) is None:
             log.info("run of %s not recorded (no end)", row.id)
         return {**result, "source": "live"}
@@ -217,7 +238,7 @@ class App:
         row = next((r for r in self.sheet.rows if r.id == row_id), None) if self.sheet else None
         if row is None:
             return "unknown row"
-        folder = SiteRunner(self.cfg, self.bus.publish, self.adapter).files_dir(row)
+        folder = self._live_runner(self.bus.publish).files_dir(row)
         if folder is None:
             return f"No files downloaded yet for {row.name}: run it first."
         if os.name == "nt":
@@ -225,6 +246,11 @@ class App:
         else:
             subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(folder)])  # noqa: S603
         return None
+
+    def _live_runner(self, emit: Any) -> SiteRunner | ServiceRunner:
+        if self.collect is not None and self.service_library is not None:
+            return ServiceRunner(self.cfg, emit, self.collect, self.service_library)
+        return SiteRunner(self.cfg, emit, self.adapter)
 
     # -- document library --------------------------------------------------------------
 
@@ -275,10 +301,22 @@ class App:
         return sources
 
     def library_docs(self) -> list[LibDoc]:
+        if self.service_library is not None:
+            try:
+                return self.service_library.docs()
+            except CollectError as exc:
+                log.warning("library not listed by Brix Collect: %s", exc)
+                return []
         return scan(self._sources(), self._issuer_names())
 
     def find_doc(self, doc_id: str) -> LibDoc | None:
-        return next((d for d in self.library_docs() if d.id == doc_id), None)
+        doc = next((d for d in self.library_docs() if d.id == doc_id), None)
+        if doc is not None and self.service_library is not None:
+            try:
+                self.service_library.ensure(doc)  # the AI and the viewer read the file
+            except CollectError as exc:
+                log.warning("file of %s not fetched: %s", doc_id, exc)
+        return doc
 
     def library(self) -> dict[str, Any]:
         docs = self.library_docs()
@@ -303,6 +341,7 @@ class App:
             "ai_name": self.cfg.ai_name,
             "model": _model_label(self.cfg.library.model or self._default_model()),
             "running": self.running,
+            "root": "Brix Collect" if self.service_library is not None else "downloads",
         }
 
     def latest_compare(self) -> dict[str, Any] | None:
@@ -352,13 +391,20 @@ class App:
     def _warm(self) -> None:
         self._stop.wait(3.0)  # let the page load first
         try:
-            warm(self.library_docs(), self.texts, paused=lambda: self.running, stop=self._stop)
+            docs = self.library_docs()
+            if self.service_library is not None:
+                fetched = self.service_library.mirror(d for d in docs if not self._stop.is_set())
+                if fetched:
+                    log.info("library: %d file(s) copied from Brix Collect", fetched)
+            warm(docs, self.texts, paused=lambda: self.running, stop=self._stop)
         except Exception:
             log.exception("library warm-up stopped")
 
     def close(self) -> None:
         self._stop.set()
         self.texts.close()
+        if self.collect is not None:
+            self.collect.close()
 
     def open_doc(self, doc_id: str) -> str | None:
         doc = self.find_doc(doc_id)

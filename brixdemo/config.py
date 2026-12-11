@@ -76,6 +76,9 @@ class DemoConfig:
     output folder, so every run downloads (and shows) them again. Never for private rows."""
     adapter: str = ""
     """``module:factory`` creating the private-portal adapter (Brix Collect host application). Empty: none."""
+    collect_url: str = ""
+    """Base URL of a Brix Collect service (``http://127.0.0.1:8810``): runs and the library go
+    through its REST API. Empty: Retrievr runs inside the demo."""
     ai_name: str = "AI"
     prices: Prices = field(default_factory=Prices)
     film_max_gap_s: float = 1.5
@@ -93,7 +96,7 @@ class DemoConfig:
         for key in ("retrievr_config", "state_dir", "output_dir", "env_file", "data_dir", "films_dir"):
             if raw.get(key):
                 setattr(cfg, key, Path(raw[key]))
-        for key in ("host", "adapter", "ai_name"):
+        for key in ("host", "adapter", "ai_name", "collect_url"):
             if key in raw:
                 setattr(cfg, key, str(raw[key]))
         for key in ("port",):

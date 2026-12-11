@@ -519,6 +519,7 @@ async function refresh() {
   S.films = st.films || {};
   S.speed = st.speed || 1;
   if (st.minutes) { S.minutes = st.minutes; paintMeters(); }
+  paintApi(st.collect);
   paintSpeed();
   if (!S.running) {
     S.sheet = st.sheet; S.results = st.results || {};
@@ -526,6 +527,17 @@ async function refresh() {
     renderTable();
     if (!S.run) idle();
   }
+}
+
+/* Service mode: runs and documents go through the Brix Collect REST API. */
+function paintApi(c) {
+  const el = $("api");
+  el.hidden = !c;
+  if (!c) return;
+  el.classList.toggle("on", !!c.ok);
+  el.textContent = c.ok && c.contract ? `Brix Collect API v${c.contract}` : "Brix Collect API";
+  el.title = c.ok ? `Runs and documents go through the Brix Collect REST API (${c.url})`
+    : `Brix Collect API out of reach (${c.url}): ${c.error || ""}`;
 }
 
 /* ---------- presenter controls ---------- */

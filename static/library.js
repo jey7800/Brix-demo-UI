@@ -101,7 +101,7 @@
   function paintTree() {
     const busy = L.live && L.live.issuer;
     const total = L.docs.length;
-    let h = `<div class="tree-head">${I.folder}<b>downloads</b><span>${unit(total, "file", "files")}</span></div><div class="tree-scroll">`;
+    let h = `<div class="tree-head">${I.folder}<b>${esc((L.data && L.data.root) || "downloads")}</b><span>${unit(total, "file", "files")}</span></div><div class="tree-scroll">`;
     h += `<button class="node all${!L.sel.issuer ? " sel" : ""}" data-iss=""><span class="ava">${I.folder}</span><span class="nm">All documents</span><span class="n">${fmtInt.format(total)}</span></button>`;
     for (const iss of L.issuers) {
       const open = L.open.has(iss.key);

@@ -151,6 +151,27 @@ application (`adapter = "module:factory"` in `demo.toml`, shape in `adapter_exam
 it opens the vault once at start (hidden prompt), signs in when the row runs and hands
 Retrievr a `HostSession`. It can also give the transport to the host's AI endpoint.
 
+## Service mode (Brix Collect REST API)
+
+With `collect_url = "http://127.0.0.1:8810"` in `demo.toml`, the demo is a client of a
+running Brix Collect service instead of running Retrievr itself:
+
+- **Run** / **Re-learn** declare the row's site as a source (or update its name, request
+  and years), start a run (`POST /v1/runs`) and follow its live events (Server-Sent
+  Events). Pages read, each AI call and each document come from those events, so the
+  diagram moves exactly as in the in-process mode. `redownload` and `fresh_ai_on_learn`
+  are sent with the run. A private row needs its portal configured in the service, which
+  signs in itself; the demo sends no credential.
+- **The library** lists `GET /v1/documents` and copies each public file it reads (the AI
+  and the PDF viewer need it) into `data/collect/`, fetched from its content URL. Files of
+  private portals are listed masked and never copied.
+- The header shows **Brix Collect API** with the contract version, and a red dot when the
+  service is out of reach. Summaries, chat and extraction still run in the demo, with the
+  AI endpoint of `retrievr_config` or of the adapter.
+
+`tools/fake_collect.py` is a stand-in service following the same contract (scripted runs,
+tiny PDF files), for trying this mode without the real one; the tests use it too.
+
 ## Costs shown
 
 Every AI cost on screen is computed from the real token counts with the fixed prices of
@@ -162,6 +183,8 @@ Every AI cost on screen is computed from the real token counts with the fixed pr
 demo.py              entry point
 brixdemo/server.py   HTTP server, JSON API, Server-Sent Events, job runner
 brixdemo/driver.py   one Retrievr run per row, turned into diagram steps
+brixdemo/service.py  service mode: runs and library through the Brix Collect REST API
+brixdemo/collect_client.py  small client of that API (sources, runs, live events, files)
 brixdemo/observe.py  transports and log tap that watch a run from outside
 brixdemo/films.py    recording and playback of runs
 brixdemo/sheet.py    parameters file and enriched export

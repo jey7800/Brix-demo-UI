@@ -16,6 +16,7 @@ open_browser = true
 fresh_ai_on_learn = true      # Re-learn calls the AI for real, never its response cache
 redownload = true             # every live run of a public site downloads its files again
 adapter = ""                  # e.g. "<host package>.demo_adapter:create"
+collect_url = ""              # e.g. "http://127.0.0.1:8810": runs and library through the Brix Collect API
 ai_name = "AI"                # name shown for the AI endpoint in the page
 
 [library]                     # document library: AI summary and chat on the files filed
